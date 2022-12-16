@@ -87,6 +87,10 @@ Summary:        Development files for GTK+ 3 %{name}
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later
 
 Requires:       %{name}%{?_isa} = %{version}-%{release}
+# Because web fonts from upstream are not bundled in the gi-docgen package,
+# packages containing documentation generated with gi-docgen should depend on
+# this metapackage to ensure the proper system fonts are present.
+Recommends:     gi-docgen-fonts
 
 %description devel
 The %{name}-devel package contains libraries and header files for
@@ -101,6 +105,10 @@ License:        GPL-3.0-or-later AND LGPL-3.0-or-later
 
 Requires:       %{name}-gtk4%{?_isa} = %{version}-%{release}
 Requires:       %{name}-devel%{?_isa} = %{version}-%{release}
+# Because web fonts from upstream are not bundled in the gi-docgen package,
+# packages containing documentation generated with gi-docgen should depend on
+# this metapackage to ensure the proper system fonts are present.
+Recommends:     gi-docgen-fonts
 
 %description gtk4-devel
 The %{name}-gtk4-devel package contains libraries and header files for
