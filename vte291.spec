@@ -68,7 +68,7 @@ console/terminal in games, editors, IDEs, etc.
 Summary:        GTK4 terminal emulator library
 
 # libvte-2.91.so is generated from LGPLv2+ and MIT sources
-License:        LGPLv3+ and MIT
+License:        LGPL-3.0-or-later AND MIT AND X11
 
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 
