@@ -12,7 +12,7 @@
 
 Name:           vte291
 Version:        0.76.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        GTK+ 3 terminal emulator library
 
 # libvte-2.91.so is generated from LGPLv2+ and MIT sources
@@ -24,7 +24,8 @@ Source0:        https://download.gnome.org/sources/vte/0.76/vte-%{version}.tar.x
 # https://bugzilla.gnome.org/show_bug.cgi?id=711059
 # https://bugzilla.redhat.com/show_bug.cgi?id=1103380
 # https://pagure.io/fedora-workstation/issue/216
-Patch0:         vte291-cntnr-precmd-preexec-scroll.patch
+Patch:          0001-a11y-implement-GtkAccessibleText.patch
+Patch:          0001-add-notification-and-shell-precmd-preexec.patch
 
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
@@ -179,6 +180,9 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %{_sysconfdir}/profile.d/vte.sh
 
 %changelog
+* Fri Jun 07 2024 David King <amigadave@amigadave.com> - 0.76.2-2
+- Use updated notification patches from ptyxis
+
 * Tue May 28 2024 David King <amigadave@amigadave.com> - 0.76.2-1
 - Update to 0.76.2
 
