@@ -11,7 +11,7 @@
 %global pcre2_version 10.21
 
 Name:           vte291
-Version:        0.77.0
+Version:        0.77.91
 Release:        1%{?dist}
 Summary:        GTK terminal emulator library
 
@@ -19,12 +19,7 @@ Summary:        GTK terminal emulator library
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND X11 AND CC-BY-4.0
 
 URL:            https://wiki.gnome.org/Apps/Terminal/VTE
-Source0:        https://gitlab.gnome.org/GNOME/vte/-/archive/%{version}/vte-%{version}.tar.bz2
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=711059
-# https://bugzilla.redhat.com/show_bug.cgi?id=1103380
-# https://pagure.io/fedora-workstation/issue/216
-Patch:          vte.sh-forward-port-notify-prexec-precmd.patch
+Source0:        https://download.gnome.org/sources/vte/0.77/vte-%{version}.tar.xz
 
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
@@ -180,6 +175,9 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %{_sysconfdir}/profile.d/vte.sh
 
 %changelog
+* Thu Aug 08 2024 David King <amigadave@amigadave.com> - 0.77.91-1
+- Update to 0.77.91
+
 * Wed Jul 24 2024 David King <amigadave@amigadave.com> - 0.77.0-1
 - Update to 0.77.0
 
