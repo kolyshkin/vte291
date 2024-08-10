@@ -12,7 +12,7 @@
 
 Name:           vte291
 Version:        0.77.91
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        GTK terminal emulator library
 
 # libvte-2.91.so is generated from LGPLv2+ and MIT sources
@@ -20,6 +20,8 @@ License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND X11 AND CC-BY
 
 URL:            https://wiki.gnome.org/Apps/Terminal/VTE
 Source0:        https://download.gnome.org/sources/vte/0.77/vte-%{version}.tar.xz
+# https://gitlab.gnome.org/GNOME/vte/-/issues/2803
+Patch0:         https://gitlab.gnome.org/GNOME/vte/-/commit/da681614af6c50f51478ae8ecb623befa39c0ba7.patch
 
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
@@ -175,6 +177,9 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %{_sysconfdir}/profile.d/vte.sh
 
 %changelog
+* Sat Aug 10 2024 Jens Petersen <petersen@redhat.com> - 0.77.91-2
+- fix vte.sh error: __vte_shell_precmd: command not found
+
 * Thu Aug 08 2024 David King <amigadave@amigadave.com> - 0.77.91-1
 - Update to 0.77.91
 
