@@ -11,17 +11,15 @@
 %global pcre2_version 10.21
 
 Name:           vte291
-Version:        0.77.91
-Release:        2%{?dist}
+Version:        0.77.92
+Release:        1%{?dist}
 Summary:        GTK terminal emulator library
 
 # libvte-2.91.so is generated from LGPLv2+ and MIT sources
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND X11 AND CC-BY-4.0
 
 URL:            https://wiki.gnome.org/Apps/Terminal/VTE
-Source0:        https://download.gnome.org/sources/vte/0.77/vte-%{version}.tar.xz
-# https://gitlab.gnome.org/GNOME/vte/-/issues/2803
-Patch0:         https://gitlab.gnome.org/GNOME/vte/-/commit/da681614af6c50f51478ae8ecb623befa39c0ba7.patch
+Source0:        https://gitlab.gnome.org/GNOME/vte/-/archive/%{version}/vte-%{version}.tar.bz2
 
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
@@ -135,7 +133,6 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %license COPYING.LGPL3
 %license COPYING.XTERM
 %doc README.md
-%{_datadir}/vte-%{apiver}/
 %{_libdir}/libvte-%{apiver}.so.0*
 %dir %{_libdir}/girepository-1.0
 %{_libdir}/girepository-1.0/Vte-2.91.typelib
