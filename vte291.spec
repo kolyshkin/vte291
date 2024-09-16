@@ -1,7 +1,7 @@
 %global apiver 2.91
 
 %global fribidi_version 1.0.0
-%global glib2_version 2.52.0
+%global glib2_version 2.72.0
 %global gnutls_version 3.2.7
 %global gtk3_version 3.24.22
 %global gtk4_version 4.14.0
@@ -11,7 +11,7 @@
 %global pcre2_version 10.21
 
 Name:           vte291
-Version:        0.77.92
+Version:        0.78.0
 Release:        1%{?dist}
 Summary:        GTK terminal emulator library
 
@@ -19,7 +19,7 @@ Summary:        GTK terminal emulator library
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND X11 AND CC-BY-4.0
 
 URL:            https://wiki.gnome.org/Apps/Terminal/VTE
-Source0:        https://gitlab.gnome.org/GNOME/vte/-/archive/%{version}/vte-%{version}.tar.bz2
+Source0:        https://download.gnome.org/sources/vte/0.78/vte-%{version}.tar.xz
 
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
@@ -174,6 +174,9 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %{_sysconfdir}/profile.d/vte.sh
 
 %changelog
+* Mon Sep 16 2024 David King <amigadave@amigadave.com> - 0.78.0-1
+- Update to 0.78.0
+
 * Sat Aug 10 2024 Jens Petersen <petersen@redhat.com> - 0.77.91-2
 - fix vte.sh error: __vte_shell_precmd: command not found
 
