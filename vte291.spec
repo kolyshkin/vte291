@@ -11,7 +11,7 @@
 %global pcre2_version 10.21
 
 Name:           vte291
-Version:        0.79.91
+Version:        0.80.0
 Release:        1%{?dist}
 Summary:        GTK terminal emulator library
 
@@ -19,7 +19,7 @@ Summary:        GTK terminal emulator library
 License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND X11 AND CC-BY-4.0
 
 URL:            https://wiki.gnome.org/Apps/Terminal/VTE
-Source0:        https://download.gnome.org/sources/vte/0.79/vte-%{version}.tar.xz
+Source0:        https://download.gnome.org/sources/vte/0.80/vte-%{version}.tar.xz
 
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
@@ -179,6 +179,9 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %{_sysconfdir}/profile.d/vte.sh
 
 %changelog
+* Mon Mar 17 2025 nmontero <nmontero@redhat.com> - 0.80.0-1
+- Update to 0.80.0
+
 * Wed Mar 05 2025 nmontero <nmontero@redhat.com> - 0.79.91-1
 - Update to 0.79.91
 
