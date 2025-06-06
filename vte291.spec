@@ -129,6 +129,8 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 
 %install
 %meson_install
+rm %{buildroot}/%{_datadir}/applications/org.gnome.Vte.App.Gtk3.desktop
+rm %{buildroot}/%{_datadir}/applications/org.gnome.Vte.App.Gtk4.desktop
 
 %find_lang vte-%{apiver}
 
@@ -140,8 +142,6 @@ sed -i -e "/^vte_systemduserunitdir =/s|vte_prefix|'/usr'|" meson.build
 %dir %{_libdir}/girepository-1.0
 %{_libdir}/girepository-1.0/Vte-2.91.typelib
 %{_userunitdir}/vte-spawn-.scope.d
-%{_datadir}/applications/org.gnome.Vte.App.Gtk3.desktop
-%{_datadir}/applications/org.gnome.Vte.App.Gtk4.desktop
 %{_datadir}/xdg-terminals/org.gnome.Vte.App.Gtk3.desktop
 %{_datadir}/xdg-terminals/org.gnome.Vte.App.Gtk4.desktop
 
