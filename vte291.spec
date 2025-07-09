@@ -10,6 +10,7 @@
 %global libsystemd_version 220
 %global pango_version 1.22.0
 %global pcre2_version 10.21
+%global simdutf_version 7.2.1
 
 Name:           vte291
 Version:        0.81.0
@@ -38,6 +39,7 @@ BuildRequires:  pkgconfig(liblz4)
 BuildRequires:  pkgconfig(libpcre2-8) >= %{pcre2_version}
 BuildRequires:  pkgconfig(libsystemd) >= %{libsystemd_version}
 BuildRequires:  pkgconfig(pango) >= %{pango_version}
+BuildRequires:  pkgconfig(simdutf) >= %{simdutf_version}
 BuildRequires:  fast_float-devel
 BuildRequires:  gcc-c++
 BuildRequires:  gettext
