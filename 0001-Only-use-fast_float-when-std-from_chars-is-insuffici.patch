@@ -1,4 +1,4 @@
-From 39557ba02e67af3d6585da96560459bc3b922ca3 Mon Sep 17 00:00:00 2001
+From 5a7238855b363502686557d7cb08ab23823caff6 Mon Sep 17 00:00:00 2001
 From: Yaakov Selkowitz <yselkowi@redhat.com>
 Date: Wed, 19 Feb 2025 13:43:15 -0500
 Subject: [PATCH] Only use fast_float when std::from_chars is insufficient
@@ -10,14 +10,14 @@ older g++.
 ---
  meson.build         | 25 +++++++++++++++++++++++++
  src/color-parser.cc |  4 ++++
- src/termprops.hh    |  4 ++++
+ src/properties.hh   |  4 ++++
  3 files changed, 33 insertions(+)
 
 diff --git a/meson.build b/meson.build
-index 7b590c33..ab02880a 100644
+index b7dc930d6..dabe21488 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -675,6 +675,29 @@ config_h.set10('WITH_SYSTEMD', systemd_dep.found())
+@@ -698,6 +698,29 @@ config_h.set10('WITH_SYSTEMD', systemd_dep.found())
  # try compiling a test programme to see if the version is new enough.
  
  if cxx.compiles('''
@@ -47,7 +47,7 @@ index 7b590c33..ab02880a 100644
      #include <cstdint>
      #include <cstring>
      #include <fast_float/fast_float.h>
-@@ -701,6 +724,8 @@ else
+@@ -724,6 +747,8 @@ else
    fast_float_dep = dependency('fast_float', required: true)
  endif
  
@@ -57,7 +57,7 @@ index 7b590c33..ab02880a 100644
  
  config_sources = [
 diff --git a/src/color-parser.cc b/src/color-parser.cc
-index 237b4ca7..8d205307 100644
+index 237b4ca79..8d205307f 100644
 --- a/src/color-parser.cc
 +++ b/src/color-parser.cc
 @@ -29,7 +29,11 @@
@@ -70,14 +70,14 @@ index 237b4ca7..8d205307 100644
 +#define fast_float std
 +#endif
  
- #include "color-names.hh"
+ #include <fmt/format.h>
  
-diff --git a/src/termprops.hh b/src/termprops.hh
-index c9253764..0f462acb 100644
---- a/src/termprops.hh
-+++ b/src/termprops.hh
-@@ -35,7 +35,11 @@
- #include <variant>
+diff --git a/src/properties.hh b/src/properties.hh
+index 7c7c597f2..fcd4a190c 100644
+--- a/src/properties.hh
++++ b/src/properties.hh
+@@ -40,7 +40,11 @@
+ #include <vector>
  #include <version>
  
 +#if WITH_FAST_FLOAT
@@ -86,8 +86,8 @@ index c9253764..0f462acb 100644
 +#define fast_float std
 +#endif
  
- namespace vte::terminal {
+ namespace vte::property {
  
 -- 
-2.48.1
+GitLab
 
