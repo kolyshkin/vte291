@@ -1,4 +1,4 @@
-From 5a7238855b363502686557d7cb08ab23823caff6 Mon Sep 17 00:00:00 2001
+From 31a469d55774e8487003e26964c5e7e071ad8e84 Mon Sep 17 00:00:00 2001
 From: Yaakov Selkowitz <yselkowi@redhat.com>
 Date: Wed, 19 Feb 2025 13:43:15 -0500
 Subject: [PATCH] Only use fast_float when std::from_chars is insufficient
@@ -10,14 +10,16 @@ older g++.
 ---
  meson.build         | 25 +++++++++++++++++++++++++
  src/color-parser.cc |  4 ++++
+ src/parser-glue.hh  |  5 +++++
+ src/parser-test.cc  |  2 ++
  src/properties.hh   |  4 ++++
- 3 files changed, 33 insertions(+)
+ 5 files changed, 40 insertions(+)
 
 diff --git a/meson.build b/meson.build
-index b7dc930d6..dabe21488 100644
+index 5a53eeda..fb80a52e 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -698,6 +698,29 @@ config_h.set10('WITH_SYSTEMD', systemd_dep.found())
+@@ -730,6 +730,29 @@ config_h.set10('WITH_SYSTEMD', systemd_dep.found())
  # try compiling a test programme to see if the version is new enough.
  
  if cxx.compiles('''
@@ -47,7 +49,7 @@ index b7dc930d6..dabe21488 100644
      #include <cstdint>
      #include <cstring>
      #include <fast_float/fast_float.h>
-@@ -724,6 +747,8 @@ else
+@@ -756,6 +779,8 @@ else
    fast_float_dep = dependency('fast_float', required: true)
  endif
  
@@ -57,7 +59,7 @@ index b7dc930d6..dabe21488 100644
  
  config_sources = [
 diff --git a/src/color-parser.cc b/src/color-parser.cc
-index 237b4ca79..8d205307f 100644
+index e6a813be..1d6175d6 100644
 --- a/src/color-parser.cc
 +++ b/src/color-parser.cc
 @@ -29,7 +29,11 @@
@@ -72,8 +74,41 @@ index 237b4ca79..8d205307f 100644
  
  #include <fmt/format.h>
  
+diff --git a/src/parser-glue.hh b/src/parser-glue.hh
+index e129c1a2..e43f864e 100644
+--- a/src/parser-glue.hh
++++ b/src/parser-glue.hh
+@@ -26,7 +26,12 @@
+ 
+ #include "debug.hh"
+ 
++#if WITH_FAST_FLOAT
+ #include <fast_float/fast_float.h>
++#else
++#include <charconv>
++#define fast_float std
++#endif
+ 
+ #include <fmt/format.h>
+ 
+diff --git a/src/parser-test.cc b/src/parser-test.cc
+index e076bb49..42430cd6 100644
+--- a/src/parser-test.cc
++++ b/src/parser-test.cc
+@@ -1738,9 +1738,11 @@ main(int argc,
+         g_test_add_func("/vte/parser/sequences/glue/uchar", test_seq_glue_uchar);
+         g_test_add_func("/vte/parser/sequences/glue/string", test_seq_glue_string);
+         g_test_add_func("/vte/parser/sequences/glue/string-tokeniser/char", test_seq_glue_string_tokeniser<char>);
++#if HAVE_FAST_FLOAT
+         // requires newest fast_float
+         // g_test_add_func("/vte/parser/sequences/glue/string-tokeniser/char8_t", test_seq_glue_string_tokeniser<char8_t>);
+         g_test_add_func("/vte/parser/sequences/glue/string-tokeniser/char32_t", test_seq_glue_string_tokeniser<char32_t>);
++#endif
+         g_test_add_func("/vte/parser/sequences/glue/sequence-builder", test_seq_glue_sequence_builder);
+         g_test_add_func("/vte/parser/sequences/control", test_seq_control);
+         g_test_add_func("/vte/parser/sequences/escape/invalid", test_seq_esc_invalid);
 diff --git a/src/properties.hh b/src/properties.hh
-index 7c7c597f2..fcd4a190c 100644
+index 58e1d2c9..9757bf54 100644
 --- a/src/properties.hh
 +++ b/src/properties.hh
 @@ -40,7 +40,11 @@
@@ -89,5 +124,5 @@ index 7c7c597f2..fcd4a190c 100644
  namespace vte::property {
  
 -- 
-GitLab
+2.50.1
 
