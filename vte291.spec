@@ -13,7 +13,7 @@
 %global simdutf_version 7.2.1
 
 Name:           vte291
-Version:        0.81.0
+Version:        0.81.90
 Release:        %autorelease
 Summary:        GTK terminal emulator library
 
@@ -148,10 +148,6 @@ rm %{buildroot}/%{_datadir}/applications/org.gnome.Vte.App.Gtk4.desktop
 %{_userunitdir}/vte-spawn-.scope.d
 %{_datadir}/xdg-terminals/org.gnome.Vte.App.Gtk3.desktop
 %{_datadir}/xdg-terminals/org.gnome.Vte.App.Gtk4.desktop
-%dir %{_datadir}/vte-2.91
-%dir %{_datadir}/vte-2.91/terminfo
-%dir %{_datadir}/vte-2.91/terminfo/x
-%{_datadir}/vte-2.91/terminfo/x/xterm-256color
 
 %files gtk4
 %{_libdir}/libvte-%{apiver}-gtk4.so.0*
