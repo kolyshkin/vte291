@@ -1,0 +1,37 @@
+From 52529a4787a358dcff4c2e22911b30602f9d5048 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Luk=C3=A1=C5=A1=20Tyrychtr?= <ltyrycht@redhat.com>
+Date: Fri, 2 May 2025 15:09:49 +0200
+Subject: [PATCH] vteaccess-gtk4: Return a range per text attribute
+
+The docs say that a text attribute is composed of a range,, name and value.
+We were returning only one range, though, so the code in Gtk counting on
+the fact that n_ranges was also the number of attributes, was confused.
+As a result, we were always only returning the first text attribute.
+---
+ src/vteaccess-gtk4.cc | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/vteaccess-gtk4.cc b/src/vteaccess-gtk4.cc
+index b886d2c6c..539346f38 100644
+--- a/src/vteaccess-gtk4.cc
++++ b/src/vteaccess-gtk4.cc
+@@ -687,12 +687,14 @@ vte_accessible_text_get_attributes (GtkAccessibleText        *accessible,
+ 
+         *attribute_names = g_new0 (char *, n_attrs + 1);
+         *attribute_values = g_new0 (char *, n_attrs + 1);
+-        *n_ranges = 1;
+-        *ranges = (GtkAccessibleTextRange *)g_memdup2 (&range, sizeof range);
++        *n_ranges = n_attrs;
++        *ranges = g_new (GtkAccessibleTextRange, n_attrs);
+ 
+         for (i = 0; i < n_attrs; i++) {
+                 (*attribute_names)[i] = g_strdup (attrs[i].name);
+                 (*attribute_values)[i] = g_strdup (attrs[i].value);
++                (*ranges)[i].start = range.start;
++                (*ranges)[i].length = range.length;
+         }
+ 
+         return TRUE;
+-- 
+GitLab
+
