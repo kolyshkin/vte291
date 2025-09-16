@@ -12,7 +12,7 @@
 %global pcre2_version 10.21
 %global simdutf_version 7.2.1
 
-%if 1
+%if 0%{?rhel}
 %bcond bundled_fast_float 1
 %else
 %bcond bundled_fast_float 0
