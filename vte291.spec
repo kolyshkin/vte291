@@ -29,6 +29,13 @@ License:        GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND X11 AND CC-BY
 URL:            https://wiki.gnome.org/Apps/Terminal/VTE
 Source0:        https://download.gnome.org/sources/vte/%{gnome_major_minor_version}/vte-%{version}.tar.xz
 
+# xterm modifyOtherKeys support, https://gitlab.gnome.org/GNOME/vte/-/issues/2607
+# Generated from https://github.com/kolyshkin/vte/tree/mok-0.84 with
+#   git format-patch --start-number 1001 0.84.1..mok-0.84
+Patch1001:      1001-emulation-Implement-XTERM_MODKEYS-for-modifyOtherKey.patch
+Patch1002:      1002-keymap-Factor-out-the-modifier-parameter-computation.patch
+Patch1003:      1003-widget-Implement-xterm-modifyOtherKeys.patch
+
 BuildRequires:  pkgconfig(fmt) >= %{fmt_version}
 BuildRequires:  pkgconfig(fribidi) >= %{fribidi_version}
 BuildRequires:  pkgconfig(gio-2.0) >= %{glib2_version}
