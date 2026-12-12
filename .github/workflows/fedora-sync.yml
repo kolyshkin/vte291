@@ -1,0 +1,182 @@
+# Daily: rebase our packaging commits on main onto the Fedora dist-git
+# branch, check that the SRPM builds and our patches still apply, and
+# force-push main (the push triggers a Copr rebuild via webhook).
+#
+# On a rebase conflict or a build/patch failure, the run fails with an
+# explanation in its summary, and an issue is opened (or the already open
+# one is commented on). Once main is in sync again, the issue is closed.
+#
+# main is rebased rather than merged into because rpmautospec cannot
+# follow merge commits (the changelog collapses into "unresolvable
+# merge"). This workflow lives on its own branch (the repository's
+# default branch, where scheduled workflows run from) because main is
+# rewritten, and GITHUB_TOKEN may not push commits that add or change
+# files under .github/workflows.
+
+name: fedora-sync
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency: fedora-sync
+
+env:
+  FEDORA_URL: https://src.fedoraproject.org/rpms/vte291.git
+  FEDORA_BRANCH: f45
+  BRANCH: main
+  ISSUE_LABEL: fedora-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install tools
+        run: >
+          dnf -y install --setopt=install_weak_deps=False --skip-unavailable
+          git-core make rpm-build rpmdevtools patch gh
+          python3-rpmautospec gnome-srpm-macros
+          libgit2 'libgit2_1.*[0-9]'
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - name: Fetch Fedora
+        run: |
+          # The checkout is owned by a different uid than the container's root.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git remote add fedora "$FEDORA_URL"
+          git fetch fedora "$FEDORA_BRANCH"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+      - name: Rebase
+        id: rebase
+        run: |
+          old=$(git rev-parse --short HEAD)
+          fedora=$(git rev-parse --short FETCH_HEAD)
+          {
+            echo "old=$old"
+            echo "fedora=$fedora"
+            # Identifies the problem in issue reports, so that the same
+            # one is not reported again on every run.
+            echo "key=fedora/$FEDORA_BRANCH ($fedora), $BRANCH ($old)"
+          } >> "$GITHUB_OUTPUT"
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "$BRANCH is up to date with fedora/$FEDORA_BRANCH ($fedora)." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "result=uptodate" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Rebasing these commits onto fedora/$FEDORA_BRANCH ($fedora):"
+          git log --oneline FETCH_HEAD..HEAD
+          # Keep committer dates stable: rpmautospec uses them for the changelog.
+          if git rebase --committer-date-is-author-date FETCH_HEAD; then
+            echo "result=rebased" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "Rebasing $BRANCH ($old) onto fedora/$FEDORA_BRANCH ($fedora) failed with a conflict"
+            echo "in $(git log -1 --format='%h ("%s")' REBASE_HEAD)."
+            echo "Rebase $BRANCH manually, check the build, and force-push it."
+            echo
+            echo '```'
+            git status --short --untracked-files=no
+            git diff
+            echo '```'
+          } > report.md 2>&1 || true
+          git rebase --abort
+          cat report.md
+          echo "::error::Rebasing $BRANCH onto fedora/$FEDORA_BRANCH ($fedora) failed with a conflict, see the run summary."
+          exit 1
+
+      - name: Build SRPM and apply patches
+        if: steps.rebase.outputs.result == 'rebased'
+        run: |
+          set -o pipefail
+          # Not "set -e" in a subshell: it has no effect in an "if" condition.
+          if { make -f .copr/Makefile srpm &&
+               rpmbuild -rp --nodeps --define "_topdir $PWD/rpmbuild" srpm/*.src.rpm
+             } 2>&1 | tee build.log; then
+            exit 0
+          fi
+          {
+            echo "After rebasing $BRANCH onto fedora/$FEDORA_BRANCH ($FEDORA), building the SRPM or applying the patches failed."
+            echo "Fix $BRANCH (e.g. regenerate the patches) and force-push it."
+            echo
+            echo '```'
+            tail -60 build.log
+            echo '```'
+          } > report.md
+          echo "::error::Building the SRPM or applying the patches failed after rebasing onto fedora/$FEDORA_BRANCH ($FEDORA), see the run summary."
+          exit 1
+        env:
+          FEDORA: ${{ steps.rebase.outputs.fedora }}
+
+      - name: Push
+        if: steps.rebase.outputs.result == 'rebased'
+        run: |
+          git push --force-with-lease="$BRANCH:$OLD" origin "HEAD:$BRANCH"
+          {
+            echo "Rebased $BRANCH onto fedora/$FEDORA_BRANCH ($FEDORA) and pushed it:"
+            echo
+            echo '```'
+            git log --oneline -n 10
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          OLD: ${{ steps.rebase.outputs.old }}
+          FEDORA: ${{ steps.rebase.outputs.fedora }}
+
+      - name: Report problem
+        if: failure() && hashFiles('report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ steps.rebase.outputs.key }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          body="$(printf '%s\n\nRun: %s\n\n%s\n' "$KEY" "$RUN_URL" "$(cat report.md)")"
+          gh label create "$ISSUE_LABEL" --color d93f0b -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number')
+          if [ -z "$n" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --label "$ISSUE_LABEL" \
+              --title "Fedora sync needs manual action" --body "$body"
+          elif gh issue view "$n" -R "$GITHUB_REPOSITORY" --json body,comments \
+              --jq '.body, .comments[].body' | grep -qxF "$KEY"; then
+            echo "Already reported in issue #$n."
+          else
+            gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$body"
+          fi
+
+      - name: Close resolved issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FEDORA: ${{ steps.rebase.outputs.fedora }}
+        run: |
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --label "$ISSUE_LABEL" --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then
+            gh issue close "$n" -R "$GITHUB_REPOSITORY" \
+              --comment "$BRANCH is in sync with fedora/$FEDORA_BRANCH ($FEDORA) again."
+          fi
+
+      # GitHub disables scheduled workflows in public repositories after 60
+      # days without commits, which is likely here, as Fedora stable branches
+      # change rarely. Re-enabling the workflow on every run resets that.
+      - name: Keep alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/fedora-sync.yml/enable"
